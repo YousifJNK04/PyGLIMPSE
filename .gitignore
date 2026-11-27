@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Microscopy data and generated outputs stay out of the repo
+*.tif
+*.tiff
+*.fits
+*.nd2
+*.czi
+*.lif
+*.npy
+*.npz
+*.csv
+*.json
+*.png
+*.jpg
+!docs/*.png

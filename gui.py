@@ -384,7 +384,7 @@ class PyGLIMPSE(QMainWindow):
         self._apply_fits_sidecar(self.don_path)
         self._preview_load()
         self.statusBar().showMessage(
-            f"{n} regions loaded — detect params from Tab 2, "
+            f"{n} regions loaded, detect params from Tab 2, "
             f"then Extract Traces to pool all regions")
 
     def _clear_regions(self):
@@ -1194,7 +1194,7 @@ class PyGLIMPSE(QMainWindow):
             "brightness_ci": (br_lo, br_hi),
             "bleach_fit": bleach_fit}
 
-        # Plot — clean 2x3, table is export-only
+        # Plot, clean 2x3, table is export-only
         self.mpl_phys.clear()
         fig = self.mpl_phys.fig
         axes = fig.subplots(2, 3)
@@ -1234,7 +1234,7 @@ class PyGLIMPSE(QMainWindow):
                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.7"))
         ax.legend(fontsize=7, frameon=False)
 
-        # Molecular brightness (photons/s) — log10 histogram, matching the
+        # Molecular brightness (photons/s), log10 histogram, matching the
         # batch analysis scripts so GUI and script figures are comparable.
         ax = axes[0, 2]
         if len(rates):
@@ -1300,7 +1300,7 @@ class PyGLIMPSE(QMainWindow):
         ax.set_ylabel("Count")
         ax.set_title("Bleach Classification")
 
-        # Brightness vs survival — photon budget is the product of the two, so
+        # Brightness vs survival, photon budget is the product of the two, so
         # this separates "bright but short-lived" from "dim but photostable".
         ax = axes[1, 2]
         pair = [(r["photon_rate_hz"], r["bleach_time_s"]) for r in valid
@@ -2014,7 +2014,7 @@ class PyGLIMPSE(QMainWindow):
                         "bleach_time_s", "bleach_time_err_s",
                         "bleach_class", "blink_count"])
                     wr.writerows(rows)
-        # Per-frame trace time series (+ class) — was previously not exported
+        # Per-frame trace time series (+ class), was previously not exported
         if self.traces_don:
             self._export_traces(d)
             self._export_trace_pngs(d)   # key trace PNGs + gallery montage

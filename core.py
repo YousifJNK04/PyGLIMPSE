@@ -961,7 +961,7 @@ def compute_trace_photophysics(trace_don, trace_acc, fps=10.0,
     else:
         bleach_class = "no_bleach"
 
-    # Blinking — require 2+ consecutive frames below 50% of median to avoid
+    # Blinking, require 2+ consecutive frames below 50% of median to avoid
     # counting single-frame noise spikes as blink events.
     if len(pre_don) > 10:
         thresh = np.median(pre_don) * 0.5
@@ -1209,7 +1209,7 @@ def compute_single_trace_photophysics(trace, fps=10.0, adu_per_photon=187.5,
     else:
         bleach_class = "no_bleach"
 
-    # Blinking — require 2+ consecutive frames below 50% of median to avoid
+    # Blinking, require 2+ consecutive frames below 50% of median to avoid
     # counting single-frame noise spikes as blink events
     if len(pre) > 10:
         thresh = np.median(pre) * 0.5

@@ -1,6 +1,6 @@
 # PyGLIMPSE
 
-**A Python + PyQt6 replacement for the MATLAB GLIMPSE workflow: single-molecule TIRF analysis from raw movies to fully corrected smFRET histograms.**
+A Python and PyQt6 replacement for the MATLAB GLIMPSE workflow. It takes single-molecule TIRF data from raw movies to fully corrected smFRET histograms.
 
 ![python](https://img.shields.io/badge/python-3.9+-blue) ![gui](https://img.shields.io/badge/GUI-PyQt6-41cd52) ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -12,7 +12,7 @@ I wrote it for my undergraduate thesis in the Gradinaru Lab (University of Toron
 
 ## Validated against ground truth
 
-`examples/synthetic_calibration.py` simulates ALEX data with known correction factors. It includes donor-only, acceptor-only and three FRET populations, with shot noise and background noise. It then recovers the factors with the same functions the GUI uses:
+`examples/synthetic_calibration.py` simulates ALEX data with known correction factors. It includes donor-only, acceptor-only and three FRET populations, with shot noise and background noise, and recovers the factors with the same functions the GUI uses.
 
 | factor | true | recovered (95% bootstrap CI) |
 |---|---:|---:|
@@ -23,11 +23,11 @@ I wrote it for my undergraduate thesis in the Gradinaru Lab (University of Toron
 
 ![synthetic calibration](docs/synthetic_calibration.png)
 
-`tests/test_fret_corrections.py` turns this into regression tests (`python -m pytest tests`).
+`tests/test_fret_corrections.py` turns this into regression tests, run with `python -m pytest tests`.
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.9 or newer
 - PyQt6
 - numpy, scipy, scikit-image, matplotlib, tifffile
 
@@ -41,76 +41,73 @@ pip install -r requirements.txt
 python gui.py
 ```
 
-Or import `core.py` directly if you want to script things without the GUI.
+You can also import `core.py` directly to script things without the GUI.
 
 ## How to use
 
-### Single-channel (e.g. photophysics of a dye)
+### Single channel (for example, photophysics of a dye)
 
-1. **Tab 1 (Load):** Set mode to Single Channel. Pick your camera type (this sets the ADU/photon conversion -- matters a lot for photon budget). Load your TIFF. Set the frame range and frame rate.
-2. **Tab 2 (Detection):** Adjust threshold sigma until you're picking up real spots and not noise. For sCMOS data you usually need 5-6 sigma, not the default 3.5 which is tuned for EMCCD.
-3. **Tab 4 (Traces):** Extract traces from detected spots.
-4. **Tab 5 (Photophysics):** Get SNR, photon budget, molecular brightness (photons/s), bleach lifetime (exponential fit), bleach classification, blinking stats. All reported with proper uncertainties.
+1. In Tab 1 (Load), set the mode to Single Channel and pick your camera type. The camera sets the ADU-to-photon conversion, which matters a lot for the photon budget. Load your TIFF and set the frame range and frame rate.
+2. In Tab 2 (Detection), adjust the threshold sigma until you pick up real spots and not noise. sCMOS data usually needs 5 to 6 sigma rather than the default 3.5, which is tuned for EMCCD.
+3. In Tab 4 (Traces), extract traces from the detected spots.
+4. Tab 5 (Photophysics) gives SNR, photon budget, molecular brightness in photons/s, bleach lifetime from an exponential fit, bleach classification and blinking statistics, all with uncertainties.
 
-### Dual-channel (smFRET)
+### Dual channel (smFRET)
 
-1. **Tab 1:** Set mode to Dual Channel. Load donor and acceptor TIFFs. Set DD and AA frame ranges for your ALEX scheme.
-2. **Tab 2:** Detect spots in both channels.
-3. **Tab 3 (Colocalization):** If you have bead calibration data, load it in the Calibration sub-tab first and compute the registration. Then run colocalization on the main sub-tab. If you don't have beads it'll do a per-sample registration automatically.
-4. **Tab 4:** Extract traces from colocalized pairs.
-5. **Tab 5:** Photophysics (optional but useful for QC).
-6. **Tab 6 (FRET):**
-   - **Raw E-S:** Uncorrected E-S histograms (per-frame or per-molecule).
-   - **Corrections:** Load two calibration samples to derive all four correction factors (alpha, delta, gamma, beta). Or load from JSON / enter manually.
-   - **Corrected E-S:** Fully corrected histograms.
-7. **Tab 7 (Filtering):** Filter by E, S, and SNR ranges.
-8. **Tab 8 (Export):** Dump everything to CSV/JSON/PNG.
+1. In Tab 1, set the mode to Dual Channel, load the donor and acceptor TIFFs, and set the DD and AA frame ranges for your ALEX scheme.
+2. In Tab 2, detect spots in both channels.
+3. In Tab 3 (Colocalization), load bead calibration data in the Calibration sub-tab first if you have it, and compute the registration. Then run colocalization on the main sub-tab. Without beads, it registers each sample automatically.
+4. In Tab 4, extract traces from the colocalized pairs.
+5. Tab 5 runs photophysics, which is optional but useful for quality control.
+6. Tab 6 (FRET) has three parts. Raw E-S shows uncorrected histograms per frame or per molecule. Corrections derives all four factors from two calibration samples, or loads them from JSON or manual entry. Corrected E-S shows the fully corrected histograms.
+7. Tab 7 (Filtering) filters by E, S and SNR ranges.
+8. Tab 8 (Export) writes everything to CSV, JSON and PNG.
 
 ## Camera settings
 
-The ADU/photon conversion factor is critical for photon budget calculations.
+The ADU-to-photon conversion factor is critical for photon budget calculations.
 
-- **EMCCD** (e.g. Andor iXon): `ADU/photon = em_gain * QE / preamp`. With the lab's defaults (QE=0.9, preamp=2.4), an EM gain of 300 gives ADU/photon = 112.5. The GUI auto-syncs ADU/photon when you change the EM gain spinbox.
-- **sCMOS** (e.g. ONI Nanoimager): ADU/photon is typically 0.5-2. ONI default is 0.49.
+- For an EMCCD such as the Andor iXon, `ADU/photon = em_gain * QE / preamp`. With the lab's defaults (QE = 0.9, preamp = 2.4), an EM gain of 300 gives 112.5 ADU per photon. The GUI updates this automatically when you change the EM gain.
+- For an sCMOS such as the ONI Nanoimager, the factor is typically 0.5 to 2, and the ONI default is 0.49.
 
-If you leave an EMCCD conversion factor on sCMOS data (or vice versa) your photon counts will be off by orders of magnitude.
+Using an EMCCD conversion factor on sCMOS data, or the other way round, puts photon counts off by orders of magnitude.
 
 ## Correction factors
 
-The FRET correction pipeline follows Hellenkamp et al. 2018 / Lee et al. 2005:
+The FRET correction pipeline follows Hellenkamp et al. 2018 and Lee et al. 2005.
 
-- **alpha:** donor leakage into acceptor channel
-- **delta:** direct excitation of acceptor by donor laser
-- **gamma:** detection efficiency ratio (from 1/S vs E linear fit)
-- **beta:** excitation efficiency ratio (from same fit)
+- alpha is donor leakage into the acceptor channel.
+- delta is direct excitation of the acceptor by the donor laser.
+- gamma is the detection efficiency ratio, from a linear fit of 1/S against E.
+- beta is the excitation efficiency ratio, from the same fit.
 
-gamma and beta uncertainties come from bootstrap resampling (2000 iterations, 95% CI).
+Uncertainties on gamma and beta come from bootstrap resampling (2000 iterations, 95% CI).
 
 ## Colocalization
 
-Bayesian probabilistic colocalization. Each pair gets a posterior probability score based on the Rayleigh distribution (registration error model) vs order-statistics corrected Poisson nearest-neighbour (chance model). Monte Carlo simulation estimates the chance colocalization fraction for enrichment calculation.
+Each candidate pair gets a Bayesian posterior probability that compares a Rayleigh model of registration error with an order-statistics corrected Poisson nearest-neighbour model of chance proximity. A Monte Carlo simulation estimates the chance colocalization fraction for the enrichment calculation.
 
 ## Photophysics
 
-- **SNR:** median of pre-bleach signal/noise, uncertainty from bootstrap on the median
-- **Photon budget:** total detected photons before bleaching, bootstrap uncertainty
-- **Molecular brightness:** mean pre-bleach emission rate in photons/s (`photon_rate_hz`), median with bootstrap 95% CI. Unlike the photon budget this is independent of how long the molecule survived, so it compares fluorophores and constructs directly even when illumination windows differ. Dual-channel reports donor+acceptor. Plotted as a log10 histogram plus a brightness-vs-survival scatter (photon budget = brightness x lifetime).
-- **Bleach lifetime:** monoexponential survival fit (tau +/- from linear fit covariance on log-survival curve). Falls back to bootstrap median if too few events for a fit.
-- **Bleach classification:** single-step, multi-step, no bleach, or short trace
-- **Blinking:** counts re-emergence events above/below 50% median threshold
+- SNR is the median pre-bleach signal-to-noise, with a bootstrap uncertainty on the median.
+- Photon budget is the total number of detected photons before bleaching, with a bootstrap uncertainty.
+- Molecular brightness is the mean pre-bleach emission rate in photons/s (`photon_rate_hz`), reported as a median with a bootstrap 95% CI. Unlike the photon budget, it does not depend on how long the molecule survived, so it compares fluorophores and constructs directly even when illumination windows differ. Dual-channel data report donor plus acceptor. It is plotted as a log10 histogram and as a brightness against survival scatter, since photon budget equals brightness times lifetime.
+- Bleach lifetime comes from a monoexponential survival fit, with the uncertainty from the fit covariance on the log-survival curve. With too few events, it falls back to a bootstrap median.
+- Bleach classification sorts traces into single-step, multi-step, no bleach or short trace.
+- Blinking counts re-emergence events across a threshold at 50% of the median.
 
 ## File structure
 
 ```
-core.py       - all algorithms, no GUI dependencies
-gui.py        - PyQt6 interface (8 tabs: load, detection, colocalization, traces,
-                photophysics, FRET, filtering, export)
-examples/     - synthetic-data validation of the FRET corrections
-tests/        - ground-truth regression tests
-docs/         - screenshots and figures
+core.py       all algorithms, no GUI dependencies
+gui.py        PyQt6 interface with 8 tabs (load, detection, colocalization, traces,
+              photophysics, FRET, filtering, export)
+examples/     synthetic-data validation of the FRET corrections
+tests/        ground-truth regression tests
+docs/         screenshots and figures
 ```
 
-core.py can be imported standalone for scripting/notebooks:
+`core.py` can be imported on its own for scripts and notebooks.
 
 ```python
 from core import load_tiff, detect_spots, extract_trace, compute_single_trace_photophysics
@@ -122,21 +119,21 @@ phys = compute_single_trace_photophysics(trace, fps=10, adu_per_photon=0.49)
 print(f"Photon budget: {phys['n_photons']:.0f}")
 ```
 
-## Known issues / notes
+## Known issues
 
-- Frame rate is not auto-detected from TIFF metadata (most acquisition software strips it on export). Set it manually.
-- The per-frame SNR on sCMOS will be low (<1) for dim single molecules. This is normal -- sCMOS doesn't have EM gain to amplify signal above read noise. The photon budget and bleach time are the meaningful numbers.
-- Blinking count is unreliable when per-frame SNR is below ~2 since noise fluctuations trigger the threshold.
-- The original TIFF field of view from ONI (856x684) often gets cropped in ImageJ before analysis.
+- Frame rate is not read from TIFF metadata, because most acquisition software strips it on export. Set it manually.
+- Per-frame SNR on sCMOS is low (under 1) for dim single molecules. This is expected, since sCMOS has no EM gain to lift the signal above read noise. The photon budget and bleach time are the meaningful numbers there.
+- The blinking count is unreliable when per-frame SNR is below about 2, because noise fluctuations cross the threshold.
+- The full ONI field of view (856 by 684) is often cropped in ImageJ before analysis.
 
 ## Citation
 
-If you use PyGLIMPSE in a publication, please cite the FRET correction methodology:
+If you use PyGLIMPSE in a publication, please cite the FRET correction methodology.
 
-- Hellenkamp, B. *et al.* "Precision and accuracy of single-molecule FRET measurements - a multi-laboratory benchmark study." *Nature Methods* **15**, 669-676 (2018).
+- Hellenkamp, B. et al. "Precision and accuracy of single-molecule FRET measurements, a multi-laboratory benchmark study." Nature Methods 15, 669-676 (2018).
 
-A PyGLIMPSE-specific citation will be added once associated work is published.
+A PyGLIMPSE-specific citation will be added once the associated work is published.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for full text. You are free to use, modify, and redistribute the code, including for commercial purposes, as long as the copyright notice is retained.
+MIT License. See [LICENSE](LICENSE) for the full text. You can use, modify and redistribute the code, including commercially, as long as the copyright notice is kept.
